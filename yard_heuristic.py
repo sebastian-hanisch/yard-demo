@@ -10,8 +10,10 @@ freigegeben ist.
 
   - FIFO: ältester eingegangener Auftrag zuerst, dem nächstgelegenen freien Fahrzeug.
   - Frist zuerst (EDD): Auftrag mit der nächsten Frist zuerst, ohne Rücksicht auf Gewicht/Weg.
-  - ATC (Apparent Tardiness Cost, Vepsäläinen & Morton 1987, hier mit Anfahrtszeit wie ATCS bei
-    Lee/Bhaskaram/Pinedo 1997): dynamischer Prioritätsindex je (Fahrzeug, Auftrag)-Paar
+  - ATC (Apparent Tardiness Cost, Rachamadugu & Morton 1982, für Werkstattfertigung Vepsäläinen &
+    Morton 1987; zitiert nach Xi/Jang 2012). Die Anfahrtszeit steht hier bei der Servicezeit (eigene
+    Abwandlung; ATCS nach Lee/Bhaskaran/Pinedo 1997 hat dafür einen eigenen Exponentialterm):
+    dynamischer Prioritätsindex je (Fahrzeug, Auftrag)-Paar
         I = (w / (p + tau)) * exp(-max(0, Restpuffer) / (K * p_mittel))
     mit Gewicht w, Servicezeit p, Anfahrtszeit tau. Ist der Restpuffer (Frist minus voraus-
     sichtliches Ende bei sofortigem Start) groß, wird der Exponentialterm klein und der Index

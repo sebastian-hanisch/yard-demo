@@ -99,7 +99,7 @@ weiter unten, die formale Herleitung im Expander "📐 Mathematische Formulierun
 with st.expander("💬 In einfachen Worten"):
     st.markdown(
         """
-Auf einem Betriebshof setzen **Hoffahrzeuge** abnehmbare Ladekästen (Wechselbrücken) von einem Platz zum anderen. Jeder **Fahrauftrag** wird zu einer bestimmten Zeit freigegeben und hat eine Frist. Eine verpasste Abfahrt wiegt schwerer als ein spät geräumter leerer Kasten. Gesucht ist die Reihenfolge, die die **gewichtete Verspätung** klein hält. Die Demo vergleicht drei einfache Regeln, die erst entscheiden, wenn ein Fahrzeug frei wird, und nur die schon eingegangenen Aufträge kennen, mit einer **Vorausplanung**, die alle Aufträge vorab kennt. So zeigt sie, was dieses Vorwissen wert ist. Auf Klick zeigt ein exakter Löser, wie nah der Plan am Optimum liegt. Es ist ein stark vereinfachtes, erfundenes Modell ohne Kundendaten.
+Auf einem Betriebshof setzen **Hoffahrzeuge** abnehmbare Ladekästen (Wechselbrücken) von einem Platz zum anderen. Jeder **Fahrauftrag** wird zu einer bestimmten Zeit freigegeben und hat eine Frist. Eine verpasste Abfahrt wiegt schwerer als ein spät geräumter leerer Kasten. Gesucht ist die Reihenfolge, die die **gewichtete Verspätung** klein hält. Die Demo vergleicht drei einfache Regeln, die erst entscheiden, wenn ein Fahrzeug frei wird, und nur die schon eingegangenen Aufträge kennen, mit einer **Vorausplanung**, die alle Aufträge vorab kennt. So zeigt sie, was dieses Vorwissen wert ist. Auf Klick rechnet ein exakter Löser dasselbe Modell; beweist er sein Ergebnis innerhalb des Zeitlimits, sieht man, wie weit der Plan vom Optimum entfernt ist. Es ist ein stark vereinfachtes, erfundenes Modell ohne Kundendaten.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/hof-disposition-erklaert.html)
         """
@@ -112,10 +112,10 @@ PRESET_HELP = {
     "praktisch nur in den Leerfahrten.",
     "Abfahrts-Stoßzeit": "Viele Abfahrts-Aufträge mit knappen Fristen treffen in einer Welle ein - hier zeigt sich, "
     "was dynamische Priorisierung und Vorwissen wirklich bringen.",
-    "Zu wenig Hoffahrzeuge": "Zwei Fahrzeuge für einen vollen Hof: Die Auslastung liegt nahe 100 %, und die Frage ist, "
+    "Zu wenig Hoffahrzeuge": "Zwei Fahrzeuge für einen vollen Hof: Der Belastungsgrad (Näherung) liegt bei 92 %, und die Frage ist, "
     "wessen Frist geopfert wird.",
-    "Weitläufiger Hof": "Sehr langer Hof mit vielen Toren: Wege dominieren, Leerfahrten und Vorpositionieren "
-    "werden zum entscheidenden Hebel.",
+    "Weitläufiger Hof": "Sehr langer Hof mit vielen Toren: Die Leerfahrten werden länger. Allein das Vorpositionieren senkt hier "
+    "die gewichtete Verspätung von 48 auf 22 Punkte.",
 }
 preset_cols = st.columns(len(C.PRESETS))
 for i, name in enumerate(C.PRESETS.keys()):
@@ -287,8 +287,8 @@ elif off_delta < 0:
     )
 else:
     st.warning(
-        "⚠️ Vorwissen bringt bei dieser Konfiguration keine Verbesserung - die Online-Reihenfolge ist bereits "
-        "so gut wie die Vorausplanung (z. B. bei extremer Überlast, wo ohnehin jede Frist reißt)."
+        "⚠️ Vorwissen bringt bei dieser Konfiguration keine Verbesserung der gewichteten Verspätung: Die "
+        "Vorausplanung kommt auf denselben Wert wie die beste Online-Regel."
     )
 
 st.markdown("---")
@@ -445,7 +445,8 @@ with st.expander("📐 Mathematische Formulierung"):
 **Fahrauftrags-Disposition auf dem Hof** als Scheduling-Problem auf parallelen Maschinen mit
 Freigabezeiten und reihenfolgeabhängigen Rüstzeiten (hier: Anfahrten), in der Notation von Graham
 et al. $Pm \mid r_j,\, s_{ij} \mid \sum_j w_j T_j$. Schon der Spezialfall mit einer Maschine ohne
-Rüstzeiten, $1 \,\|\, \sum_j w_j T_j$, ist stark NP-schwer (Lenstra, Rinnooy Kan & Brucker 1977).
+Rüstzeiten, $1 \,\|\, \sum_j w_j T_j$, ist stark NP-schwer
+(Lawler 1977; Lenstra, Rinnooy Kan & Brucker 1977; zitiert nach Graham, Lawler, Lenstra & Rinnooy Kan).
 
 Gegeben Aufträge $j = 1, \dots, n$ mit Freigabe $r_j$, Servicezeit $p_j$ (An-/Abkuppeln plus
 beladene Fahrt), Frist $d_j$ und Gewicht $w_j$, Anfahrtszeiten $\tau_{ij}$ (leer vom Abstellort von
@@ -463,7 +464,7 @@ $$
 $$
 
 $$
-x_{0j} = 1 \Rightarrow S_j \ge \tau_{0j}, \qquad x_{ij} = 1 \Rightarrow S_j \ge S_i + p_i + \tau_{ij}, \qquad T_j \ge S_j + p_j - d_j, \;\; T_j \ge 0
+S_j \ge r_j, \qquad x_{0j} = 1 \Rightarrow S_j \ge \tau_{0j}, \qquad x_{ij} = 1 \Rightarrow S_j \ge S_i + p_i + \tau_{ij}, \qquad T_j \ge S_j + p_j - d_j, \;\; T_j \ge 0
 $$
 
 Zielfunktion: minimiere primär die gewichtete Verspätung, als lexikografisches
@@ -475,8 +476,10 @@ $$
 
 mit $W$ so groß, dass Leerfahrt nie eine Verspätung aufwiegen kann.
 
-**ATC-Index** (Vepsäläinen & Morton 1987, mit Anfahrtszeit wie ATCS bei Lee, Bhaskaram & Pinedo 1997).
-Wird ein Fahrzeug zur Zeit $t$ frei, ist für jedes Paar aus wartendem Auftrag $j$ und freiem Fahrzeug
+**ATC-Index** (Rachamadugu & Morton 1982, für Werkstattfertigung Vepsäläinen & Morton 1987; beide zitiert
+nach Xi & Jang 2012). Die Anfahrtszeit $\tau$ steht hier bei der Servicezeit und zehrt vom Restpuffer: eine
+eigene Abwandlung dieser Demo. Die Regel ATCS (Lee, Bhaskaran & Pinedo 1997) behandelt Rüstzeiten in einem
+eigenen Exponentialterm. Wird ein Fahrzeug zur Zeit $t$ frei, ist für jedes Paar aus wartendem Auftrag $j$ und freiem Fahrzeug
 mit Anfahrt $\tau$
 
 $$

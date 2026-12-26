@@ -21,7 +21,8 @@ minimale **Leerfahrtzeit**.
 
 Als Scheduling-Problem: $Pm \mid r_j, s_{ij} \mid \sum w_j T_j$ – parallele Maschinen mit
 Freigabezeiten und reihenfolgeabhängigen Rüstzeiten (die Anfahrt zur nächsten Brücke).
-Schon $1 \| \sum w_j T_j$ ist stark NP-schwer.
+Schon $1 \| \sum w_j T_j$ ist stark NP-schwer
+(Lawler 1977; Lenstra, Rinnooy Kan & Brucker 1977; zitiert nach Graham, Lawler, Lenstra & Rinnooy Kan).
 
 **Abgrenzung im Portfolio:** `dock-demo` entscheidet, welche Relation an welchem Tor bearbeitet
 wird (QAP, räumlich, ohne Zeit). `truck-appointment-demo` vergibt Ankunftstermine an anliefernde
@@ -34,8 +35,10 @@ freigegebene Aufträge:
 
 - **FIFO** – ältester Auftrag zuerst, dem nächsten freien Fahrzeug (Baseline).
 - **Frist zuerst (EDD)** – nächste Frist zuerst.
-- **ATC** (Apparent Tardiness Cost, Vepsäläinen & Morton 1987, mit Anfahrtszeit wie ATCS bei Lee,
-  Bhaskaram & Pinedo 1997) – dynamischer Index je (Fahrzeug, Auftrag)-Paar
+- **ATC** (Apparent Tardiness Cost, Rachamadugu & Morton 1982, für Werkstattfertigung erweitert von
+  Vepsäläinen & Morton 1987; beide zitiert nach Xi & Jang 2012). Die Anfahrtszeit τ steht hier bei der
+  Servicezeit, eine eigene Abwandlung; die Regel ATCS (Lee, Bhaskaran & Pinedo 1997) hat dafür einen
+  eigenen Exponentialterm. Dynamischer Index je (Fahrzeug, Auftrag)-Paar
   $I = \frac{w}{p+\tau}\exp\!\big(-\max\{0,\text{Restpuffer}\}/(K\bar p)\big)$; $K = 1$.
 
 **Vorausplanung** kennt alle Aufträge des Fensters im Voraus (Avisierung, Tor-Slots) und darf
